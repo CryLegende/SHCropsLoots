@@ -43,7 +43,7 @@ Sans argument, ou avec une sous-commande inconnue, une ligne d'usage ne liste qu
 
 ## Messages
 
-Tous les textes sont dans `messages.yml`, dont celui d'un loot trouvé (`loot-found`, qui était la clé `globalMessage` de `config.yml`). Au premier démarrage avec cette version, `messages.yml` est créé à partir de la valeur de `globalMessage` du `config.yml` existant ; cette clé n'est plus lue ensuite.
+Tous les textes sont dans `messages.yml`, dont celui d'un loot trouvé (`loot-found`). Quand `messages.yml` n'existe pas encore, `loot-found` reprend la valeur de la clé `globalMessage` de `config.yml` si elle y est.
 
 ## Configuration
 
