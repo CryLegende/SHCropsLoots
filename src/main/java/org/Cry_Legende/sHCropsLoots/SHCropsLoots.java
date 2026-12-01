@@ -73,8 +73,10 @@ public class SHCropsLoots extends JavaPlugin {
         YamlConfiguration newLoots = null;
         YamlConfiguration newMessages = null;
         try {
-            // Les cultures sont du contenu : celles d'exemple du jar ne sont jamais ajoutées au fichier du serveur
+            // Les cultures sont du contenu : celles d'exemple du jar ne sont jamais ajoutées au fichier du serveur,
+            // ni lues à la place d'une option absente d'une culture (drops...)
             newSettings = FichierConfig.charger(this, "config.yml", "crops");
+            newSettings.setDefaults(new YamlConfiguration());
         } catch (IOException | InvalidConfigurationException e) {
             errors.add(describe("config.yml", e));
         }
