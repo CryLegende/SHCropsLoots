@@ -46,7 +46,6 @@ public class SHCropsLoots extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        saveDefaultConfig();
         lootFile = new File(getDataFolder(), "loots.yml");
         messages = new Messages(this);
 
@@ -62,8 +61,9 @@ public class SHCropsLoots extends JavaPlugin {
     }
 
     /**
-     * Relit config.yml, loots.yml et messages.yml. Les trois sont d'abord lus à part : si l'un est illisible, rien
-     * n'est remplacé (sauf au démarrage, où il n'y a encore rien à conserver).
+     * Relit config.yml, loots.yml et messages.yml, en ajoutant à config.yml et messages.yml les options nouvelles du
+     * jar. Les trois sont d'abord lus à part : si l'un est illisible, rien n'est remplacé (sauf au démarrage, où il
+     * n'y a encore rien à conserver).
      *
      * @return une entrée « fichier\nerreur » par fichier illisible, vide si tout a été rechargé
      */
@@ -73,7 +73,8 @@ public class SHCropsLoots extends JavaPlugin {
         YamlConfiguration newLoots = null;
         YamlConfiguration newMessages = null;
         try {
-            newSettings = parse(new File(getDataFolder(), "config.yml"));
+            // Les cultures sont du contenu : celles d'exemple du jar ne sont jamais ajoutées au fichier du serveur
+            newSettings = FichierConfig.charger(this, "config.yml", "crops");
         } catch (IOException | InvalidConfigurationException e) {
             errors.add(describe("config.yml", e));
         }
@@ -115,7 +116,9 @@ public class SHCropsLoots extends JavaPlugin {
     }
 
     private static String describe(String file, Exception e) {
-        String reason = String.valueOf(e.getMessage()).strip();
+        // FichierConfig préfixe déjà le nom du fichier : l'erreur d'origine suffit
+        Throwable cause = e instanceof InvalidConfigurationException && e.getCause() != null ? e.getCause() : e;
+        String reason = String.valueOf(cause.getMessage()).strip();
         int newline = reason.indexOf('\n');
         return file + "\n" + (newline < 0 ? reason : reason.substring(0, newline));
     }
@@ -130,7 +133,7 @@ public class SHCropsLoots extends JavaPlugin {
                 if (section == null || !section.getBoolean("enabled", false)) {
                     continue;
                 }
-                Material material = Material.getMaterial(key);
+                Material material = NomsJeu.materiau(key, null, null);
                 if (material == null) {
                     getLogger().warning("Culture inconnue dans config.yml : " + key);
                     unknownCrops.add(key);
