@@ -156,10 +156,8 @@ final class LootsCommand implements TabExecutor {
             messages.send(sender, "player-only");
             return;
         }
-        // Ce qui ne tient pas dans l'inventaire tombe aux pieds du joueur
-        for (ItemStack left : target.getInventory().addItem(loot.clone()).values()) {
-            target.getWorld().dropItemNaturally(target.getLocation(), left);
-        }
+        // Comme /give : ce qui ne tient pas dans l'inventaire est posé sur le joueur, à son nom
+        Dons.donner(target, loot);
         messages.send(sender, "give-ok", "%name%", args[1], "%player%", target.getName());
     }
 
