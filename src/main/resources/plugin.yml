@@ -1,7 +1,7 @@
 name: SHCropsLoots
 version: '${project.version}'
 main: org.Cry_Legende.sHCropsLoots.SHCropsLoots
-api-version: '1.20'
+api-version: '1.21'
 author: Cry_Legende
 description: Les récoltes de cultures ont une chance de donner des loots bonus (items custom, clés, exp).
 
