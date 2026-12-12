@@ -10,6 +10,7 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.inventory.ItemStack;
@@ -227,11 +228,10 @@ public class SHCropsLoots extends JavaPlugin {
         // Map de cooldown par emplacement pour les crops spéciaux (non ageables comme cactus, kelp)
         private final Map<String, Long> specialCooldownMap = new HashMap<>();
 
-        @EventHandler
+        // MONITOR : les protections d'île (SuperiorSkyblock, WorldGuard...) annulent à NORMAL, HIGH ou HIGHEST. À NORMAL,
+        // le plugin donnait expérience et loot avant leur décision (farm sur l'île d'un autre = gains à l'infini)
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onBlockBreak(BlockBreakEvent event) {
-            if (event.isCancelled()) {
-                return;
-            }
 
             Block block = event.getBlock();
             Material material = block.getType();
