@@ -21,6 +21,12 @@
 #   shcropsloots.admin.give     /shcropsloots give
 #   shcropsloots.admin.reload   /shcropsloots reload
 #
+# Logs (SHLogs, dossier SHCropsLoots) : sans SHLogs sur le serveur, rien n'est écrit.
+#   logs.summaryMinutes  Un résumé par joueur toutes les N minutes dans « recoltes » (récoltes récompensées, orbes, exp,
+#                        loots) ; aucune ligne pour un joueur qui n'a pas récolté. 0 = pas de résumé.
+#   logs.lootLines       Une ligne par loot trouvé dans « loots » (rare : 0,08 % des récoltes par défaut).
+# Une récolte seule n'écrit jamais de ligne.
+#
 # Les textes (dont celui d'un loot trouvé) sont dans messages.yml.
 #
 # crops.<MATERIAL> :
@@ -55,3 +61,7 @@ crops:
 
 # Cooldown (en secondes) pour les crops spéciaux (non ageables) afin d'éviter les abus de casser/ poser
 specialCooldown: 60
+
+logs:
+  summaryMinutes: 10
+  lootLines: true

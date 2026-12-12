@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHCropsLoots;
 
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
@@ -19,7 +20,10 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.LongAdder;
 import java.util.logging.Level;
 
 public class SHCropsLoots extends JavaPlugin {
@@ -41,6 +45,18 @@ public class SHCropsLoots extends JavaPlugin {
     private File lootFile;
     private YamlConfiguration lootConfig;
 
+    /** Récoltes récompensées d'un joueur depuis le dernier résumé écrit dans SHLogs. */
+    private static final class Tally {
+        final LongAdder harvests = new LongAdder();
+        final LongAdder orbs = new LongAdder();
+        final LongAdder exp = new LongAdder();
+        final LongAdder loots = new LongAdder();
+        volatile String name = "?";
+    }
+
+    private final Map<UUID, Tally> tallies = new ConcurrentHashMap<>();
+    private volatile long lastSummary = System.currentTimeMillis();
+
     private Messages messages;
     private final List<String> unreadableLoots = new ArrayList<>();
     private final List<String> unknownCrops = new ArrayList<>();
@@ -59,6 +75,32 @@ public class SHCropsLoots extends JavaPlugin {
         getCommand("shcropsloots").setExecutor(command);
         getCommand("shcropsloots").setTabCompleter(command);
         getServer().getPluginManager().registerEvents(new CropListener(), this);
+        // Une récolte ne s'écrit jamais ligne par ligne dans SHLogs : un résumé par joueur, à intervalle de config.yml
+        getServer().getAsyncScheduler().runAtFixedRate(this, task -> {
+            long minutes = settings.getLong("logs.summaryMinutes", 10);
+            if (minutes > 0 && System.currentTimeMillis() - lastSummary >= minutes * 60_000L - 1000L) {
+                writeSummary();
+            }
+        }, 1, 1, TimeUnit.MINUTES);
+    }
+
+    @Override
+    public void onDisable() {
+        writeSummary();
+    }
+
+    /** Une ligne par joueur ayant récolté depuis le dernier résumé (aucune ligne s'il n'y a rien à dire). */
+    private void writeSummary() {
+        lastSummary = System.currentTimeMillis();
+        for (Tally tally : tallies.values()) {
+            long harvests = tally.harvests.sumThenReset();
+            if (harvests == 0) {
+                continue;
+            }
+            ActionLog.write(this, "recoltes", tally.name + " : " + harvests + " récoltes, " + tally.orbs.sumThenReset()
+                    + " orbes (" + tally.exp.sumThenReset() + " exp), " + tally.loots.sumThenReset() + " loots");
+        }
+        tallies.values().removeIf(tally -> tally.harvests.sum() == 0 && tally.loots.sum() == 0);
     }
 
     /**
@@ -291,7 +333,12 @@ public class SHCropsLoots extends JavaPlugin {
             Random random = ThreadLocalRandom.current();
 
             // Gestion du drop d'orbe d'exp
+            Tally tally = tallies.computeIfAbsent(player.getUniqueId(), id -> new Tally());
+            tally.name = player.getName();
+            tally.harvests.increment();
             if (chanceExp > 0 && random.nextInt(100) < chanceExp) {
+                tally.orbs.increment();
+                tally.exp.add(expAmount);
                 ExperienceOrb orb = block.getWorld().spawn(block.getLocation().add(0.5, 0.5, 0.5), ExperienceOrb.class);
                 orb.setExperience(expAmount);
             }
@@ -331,9 +378,14 @@ public class SHCropsLoots extends JavaPlugin {
                     block.getWorld().dropItemNaturally(block.getLocation(), loot);
                 }
 
-                if (player != null) {
-                    messages.send(player, "loot-found");
+                tally.loots.increment();
+                if (settings.getBoolean("logs.lootLines", true)) {
+                    Location where = block.getLocation();
+                    ActionLog.write(SHCropsLoots.this, "loots", player.getName() + " : loot sur " + material + " en "
+                            + where.getWorld().getName() + " " + where.getBlockX() + " " + where.getBlockY() + " "
+                            + where.getBlockZ());
                 }
+                messages.send(player, "loot-found");
             }
         }
 

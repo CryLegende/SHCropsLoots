@@ -45,6 +45,10 @@ Sans argument, ou avec une sous-commande inconnue, une ligne d'usage ne liste qu
 
 Tous les textes sont dans `messages.yml`, dont celui d'un loot trouvé (`loot-found`). Quand `messages.yml` n'existe pas encore, `loot-found` reprend la valeur de la clé `globalMessage` de `config.yml` si elle y est.
 
+## Logs
+
+Si SHLogs est présent, le plugin écrit dans `plugins/SHLogs/SHCropsLoots/` : `recoltes` (un résumé par joueur toutes les `logs.summaryMinutes` minutes : récoltes récompensées, orbes, exp, loots ; rien pour un joueur qui n'a pas récolté) et `loots` (une ligne par loot trouvé, avec la culture et les coordonnées). Une récolte seule n'écrit jamais de ligne. Sans SHLogs, rien n'est écrit.
+
 ## Configuration
 
 Fichiers par défaut, avec des valeurs d'exemple. Cliquez sur un fichier pour l'ouvrir :
